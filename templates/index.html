@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Greeen Back - Registro / Login</title>
+    <style>
+        /* Contenedor de burbujas en el fondo */
+        .bubbles-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Diseño Glossy/Cristal de cada burbuja */
+        .bubble {
+            position: absolute;
+            bottom: -100px;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.1) 60%, rgba(255, 255, 255, 0.4) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.6), 0 5px 15px rgba(0, 100, 50, 0.1);
+            animation: floatUp 8s infinite ease-in-out;
+        }
+
+        .bubble:nth-child(1) { left: 10%; width: 40px; height: 40px; animation-duration: 7s; animation-delay: 0s; }
+        .bubble:nth-child(2) { left: 25%; width: 25px; height: 25px; animation-duration: 9s; animation-delay: 2s; }
+        .bubble:nth-child(3) { left: 45%; width: 50px; height: 50px; animation-duration: 11s; animation-delay: 1s; }
+        .bubble:nth-child(4) { left: 65%; width: 30px; height: 30px; animation-duration: 8s; animation-delay: 3s; }
+        .bubble:nth-child(5) { left: 80%; width: 60px; height: 60px; animation-duration: 12s; animation-delay: 0s; }
+        .bubble:nth-child(6) { left: 90%; width: 20px; height: 20px; animation-duration: 6s; animation-delay: 4s; }
+        .bubble:nth-child(7) { left: 35%; width: 35px; height: 35px; animation-duration: 10s; animation-delay: 5s; }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) translateX(0) scale(1);
+                opacity: 0;
+            }
+            20% {
+                opacity: 0.8;
+            }
+            50% {
+                transform: translateY(-50vh) translateX(25px) scale(1.05);
+            }
+            80% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-105vh) translateX(-20px) scale(1.1);
+                opacity: 0;
+            }
+        }
+
+        /* Estilos base Frutiger Aero */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #b8f199 0%, #4cb7d8 50%, #4facfe 100%);
+            color: #1a4314;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Pantalla Splash */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(220, 248, 230, 0.9) 100%);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.8s ease, visibility 0.8s;
+        }
+
+        .splash-logo {
+            width: 220px;
+            height: 220px;
+            border-radius: 28px;
+            opacity: 0;
+            box-shadow: 0 15px 35px rgba(0, 100, 50, 0.25), 0 0 25px rgba(120, 255, 214, 0.6);
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            animation: fadeInAero 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes fadeInAero {
+            from { opacity: 0; transform: scale(0.8) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        /* Contenedor Principal / Tarjeta Glossy */
+        #main-content {
+            display: none;
+            position: relative;
+            z-index: 1;
+            width: 90%;
+            max-width: 420px;
+            padding: 35px;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.8s ease;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.55) 100%);
+            border-radius: 28px;
+            border: 1.5px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 20px 40px rgba(0, 50, 20, 0.2), inset 0 2px 4px rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+        }
+
+        .brand-header {
+            margin-bottom: 25px;
+        }
+
+        .mini-logo {
+            width: 70px;
+            height: 70px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            margin: 10px 0 5px 0;
+            color: #125424;
+            text-shadow: 0 1px 2px rgba(255,255,255,0.8);
+        }
+
+        p.subtitle {
+            margin: 0;
+            font-size: 0.95rem;
+            color: #2b5936;
+        }
+
+        /* Botones Frutiger Aero (Efecto Cristal / Glossy) */
+        .role-container {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn-aero {
+            flex: 1;
+            padding: 15px 10px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: 16px;
+            background: linear-gradient(180deg, #8effa3 0%, #3cd070 50%, #1e9647 100%);
+            color: white;
+            font-size: 1rem;
+            font-weight: bold;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(30, 150, 71, 0.3), inset 0 2px 2px rgba(255, 255, 255, 0.6);
+            transition: all 0.2s ease;
+        }
+
+        .btn-aero:hover {
+            transform: translateY(-5px) scale(1.03);
+            box-shadow: 0 12px 25px rgba(30, 150, 71, 0.45), inset 0 2px 4px rgba(255, 255, 255, 0.9);
+            filter: brightness(1.08);
+        }
+
+        .btn-aero.profesor {
+            background: linear-gradient(180deg, #1a52b9 0%, #2977ac 50%, #0072ce 100%);
+            box-shadow: 0 5px 15px rgba(0, 114, 206, 0.3), inset 0 2px 2px rgba(255, 255, 255, 0.6);
+        }
+
+        .btn-aero.profesor:hover {
+            box-shadow: 0 12px 25px rgba(0, 114, 206, 0.45), inset 0 2px 4px rgba(255, 255, 255, 0.9);
+        }
+
+        /* Formularios */
+        .login-form {
+            display: none;
+            margin-top: 20px;
+            flex-direction: column;
+            gap: 15px;
+            text-align: left;
+        }
+
+        .input-group label {
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: #1a4314;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .input-aero {
+            width: 100%;
+            padding: 12px;
+            box-sizing: border-box;
+            border-radius: 12px;
+            border: 1px solid rgba(0, 100, 50, 0.2);
+            background: rgba(255, 255, 255, 0.8);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.06);
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .input-aero:focus {
+            background: #ffffff;
+            border-color: #20a4ff;
+            box-shadow: 0 0 8px rgba(32, 164, 255, 0.5);
+        }
+
+        .btn-submit {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn-back {
+            background: none;
+            border: none;
+            color: #2b5936;
+            font-size: 0.85rem;
+            cursor: pointer;
+            text-decoration: underline;
+            margin-top: 10px;
+            display: block;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- CONTENEDOR DE BURBUJAS FRUTIGER AERO -->
+    <div class="bubbles-container">
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+    </div>
+
+    <!-- SPLASH SCREEN -->
+    <div id="splash-screen">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="Greeen Back Logo" class="splash-logo">
+    </div>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <div id="main-content">
+        <div class="brand-header">
+            <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo" class="mini-logo">
+            <h2 id="header-title">Greeen Back</h2>
+            <p id="header-subtitle" class="subtitle">Selecciona tu perfil para ingresar</p>
+        </div>
+
+        <!-- 1. PANTALLA PRINCIPAL: INICIO DE SESIÓN -->
+        <div id="login-role-selection" style="display: flex; flex-direction: column;">
+            <div class="role-container" style="margin-top: 0;">
+                <button type="button" class="btn-aero" onclick="mostrarLogin('Alumno')">💿✮ Alumno</button>
+                <button type="button" class="btn-aero profesor" onclick="mostrarLogin('Profesor')">🪼 Profesor</button>
+            </div>
+
+            <button type="button" class="btn-back" onclick="irASeleccionRegistro()" style="margin-top: 20px;">
+                ¿No tienes cuenta? <strong>Regístrate aquí</strong>
+            </button>
+        </div>
+
+        <!-- 2. PANTALLA INTERMEDIA: SELECCIÓN DE ROL PARA REGISTRO -->
+        <div id="register-role-selection" style="display: none; flex-direction: column;">
+            <h3 style="margin: 0 0 10px 0; color: #125424;">¿Cómo deseas registrarte? 🌱</h3>
+            <p class="subtitle" style="margin-bottom: 15px;">Selecciona tu rol para llenar el formulario:</p>
+
+            <div class="role-container" style="margin-top: 0;">
+                <button type="button" class="btn-aero" onclick="mostrarFormularioRegistro('alumno')">💿✮ Alumno</button>
+                <button type="button" class="btn-aero profesor" onclick="mostrarFormularioRegistro('profesor')">🪼 Profesor</button>
+            </div>
+
+            <button type="button" class="btn-back" onclick="volverAInicio()" style="margin-top: 20px;">
+                ← Volver al Inicio de Sesión
+            </button>
+        </div>
+
+        <!-- 3. FORMULARIO DE LOGIN -->
+        <form id="login-form" class="login-form" action="/login" method="POST">
+            <input type="hidden" id="rol-input" name="rol" value="">
+            <h3 id="form-title" style="margin: 0; color: #125424; text-align: center;"></h3>
+
+            <div class="input-group">
+                <label for="login-correo">Correo Electrónico:</label>
+                <input type="text" id="login-correo" name="usuario" class="input-aero" placeholder="usuario@correo.com" required>
+            </div>
+
+            <div class="input-group">
+                <label for="login-password">Contraseña:</label>
+                <input type="password" id="login-password" name="password" class="input-aero" placeholder="••••••••" required>
+            </div>
+
+            <button type="submit" class="btn-aero btn-submit">Ingresar</button>
+            <button type="button" class="btn-back" onclick="volverAInicio()">← Cambiar de opción</button>
+        </form>
+
+        <!-- 4. FORMULARIO DE REGISTRO PARA ALUMNOS -->
+        <form id="register-alumno-form" class="login-form" action="/registro" method="POST">
+            <h3 style="margin: 0; color: #125424; text-align: center;">Registro de Alumno 🌱</h3>
+
+            <div class="input-group">
+                <label for="reg-nombre">Nombre Completo:</label>
+                <input type="text" id="reg-nombre" name="nombre" class="input-aero" placeholder="Ej. Juan Pérez" required>
+            </div>
+
+            <div class="input-group">
+                <label for="reg-correo">Correo Electrónico:</label>
+                <input type="email" id="reg-correo" name="email" class="input-aero" placeholder="usuario@correo.com" required>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <div class="input-group" style="flex: 1;">
+                    <label for="reg-edad">Edad:</label>
+                    <input type="number" id="reg-edad" name="edad" class="input-aero" min="10" max="99" placeholder="Ej. 16" required>
+                </div>
+
+                <div class="input-group" style="flex: 1;">
+                    <label for="reg-grupo">Grupo:</label>
+                    <select id="reg-grupo" name="grupo" class="input-aero" required style="height: 45px;">
+                        <option value="" disabled selected>Selecciona tu grupo</option>
+                        <option value="PR5VA">PR5VA</option>
+                        <option value="PR5VB">PR5VB</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="reg-profesor">Profesor asignado:</label>
+                <select id="reg-profesor" name="profesor_id" class="input-aero" required style="height: 45px;">
+                    <option value="" disabled selected>Selecciona tu profesor</option>
+                    {% for prof in profesores %}
+                        <option value="{{ prof.id }}">{{ prof.nombre }} - {{ prof.escuela }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label for="reg-password">Crear Contraseña:</label>
+                <input type="password" id="reg-password" name="password" class="input-aero" placeholder="••••••••" required>
+            </div>
+
+            <input type="hidden" name="tipo" value="alumno">
+
+            <button type="submit" class="btn-aero btn-submit">Registrarme</button>
+            <button type="button" class="btn-back" onclick="regresarASeleccionRegistro()">← Regresar a Selección de Rol</button>
+        </form>
+
+        <!-- 5. FORMULARIO DE REGISTRO PARA PROFESORES -->
+        <form id="register-profesor-form" class="login-form" action="/registro" method="POST">
+            <h3 style="margin: 0; color: #1a52b9; text-align: center;">Registro Docente 👨‍🏫</h3>
+
+            <div class="input-group">
+                <label for="prof-nombre">Nombre Completo:</label>
+                <input type="text" id="prof-nombre" name="nombre" class="input-aero" placeholder="Ej. Prof. Roberto Gómez" required>
+            </div>
+
+            <div class="input-group">
+                <label for="prof-escuela">Escuela en la que trabaja:</label>
+                <input type="text" id="prof-escuela" name="escuela" class="input-aero" placeholder="Ej. CTI No. 105" required>
+            </div>
+
+            <div class="input-group">
+                <label for="prof-correo">Correo Electrónico:</label>
+                <input type="email" id="prof-correo" name="email" class="input-aero" placeholder="maestro@escuela.edu.mx" required>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <div class="input-group" style="flex: 1;">
+                    <label for="prof-turno">Turno de trabajo:</label>
+                    <select id="prof-turno" name="turno" class="input-aero" required style="height: 45px;">
+                        <option value="Matutino">Matutino</option>
+                        <option value="Vespertino">Vespertino</option>
+                        <option value="Mixto">Mixto</option>
+                    </select>
+                </div>
+
+                <div class="input-group" style="flex: 1;">
+                    <label for="prof-password">Crear Contraseña:</label>
+                    <input type="password" id="prof-password" name="password" class="input-aero" placeholder="••••••••" required>
+                </div>
+            </div>
+
+            <input type="hidden" name="tipo" value="profesor">
+
+            <div class="input-group" style="background: rgba(0, 114, 206, 0.08); padding: 10px; border-radius: 12px; border: 1px dashed #1a52b9;">
+                <label for="prof-codigo" style="color: #1a52b9;">🔒 Clave Secreta Docente:</label>
+                <input type="password" id="prof-codigo" name="codigo_docente" class="input-aero" placeholder="Ingresa la clave autorizada" required>
+            </div>
+
+            <button type="submit" class="btn-aero profesor btn-submit">Crear Cuenta de Maestro</button>
+            <button type="button" class="btn-back" onclick="regresarASeleccionRegistro()">← Regresar a Selección de Rol</button>
+        </form>
+
+    </div>
+
+    <script>
+        // Transición del Splash al contenido principal
+        window.addEventListener('load', () => {
+            const splash = document.getElementById('splash-screen');
+            const main = document.getElementById('main-content');
+
+            setTimeout(() => {
+                splash.style.opacity = '0';
+                splash.style.visibility = 'hidden';
+
+                setTimeout(() => {
+                    splash.style.display = 'none';
+                    main.style.display = 'block';
+
+                    setTimeout(() => { main.style.opacity = '1'; }, 50);
+                }, 800);
+            }, 2500);
+        });
+
+        // Ocultar todas las secciones dinámicas
+        function ocultarTodo() {
+            document.getElementById('login-role-selection').style.display = 'none';
+            document.getElementById('register-role-selection').style.display = 'none';
+            document.getElementById('login-form').style.display = 'none';
+            document.getElementById('register-alumno-form').style.display = 'none';
+            document.getElementById('register-profesor-form').style.display = 'none';
+        }
+
+        // Navegación: Mostrar Login
+        function mostrarLogin(rol) {
+            ocultarTodo();
+            const form = document.getElementById('login-form');
+            form.style.display = 'flex';
+
+            document.getElementById('rol-input').value = rol;
+            document.getElementById('form-title').innerText = 'Acceso ' + rol;
+
+            const btnSubmit = form.querySelector('.btn-submit');
+            if (rol === 'Profesor') {
+                btnSubmit.classList.add('profesor');
+            } else {
+                btnSubmit.classList.remove('profesor');
+            }
+        }
+
+        // Navegación: Ir a la pantalla de elección de rol de Registro
+        function irASeleccionRegistro() {
+            ocultarTodo();
+            document.getElementById('register-role-selection').style.display = 'flex';
+        }
+
+        // Navegación: Mostrar Formulario de Registro según selección
+        function mostrarFormularioRegistro(tipo) {
+            ocultarTodo();
+            if (tipo === 'alumno') {
+                document.getElementById('register-alumno-form').style.display = 'flex';
+            } else if (tipo === 'profesor') {
+                document.getElementById('register-profesor-form').style.display = 'flex';
+            }
+        }
+
+        // Botón de regresar cuando están llenando un formulario de registro
+        function regresarASeleccionRegistro() {
+            ocultarTodo();
+            document.getElementById('register-role-selection').style.display = 'flex';
+        }
+
+        // Volver al inicio principal (Login)
+        function volverAInicio() {
+            ocultarTodo();
+            document.getElementById('login-role-selection').style.display = 'flex';
+        }
+    </script>
+</body>
+</html>
